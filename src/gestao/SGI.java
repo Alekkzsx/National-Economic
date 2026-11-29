@@ -199,6 +199,11 @@ public class SGI {
         return AplicacaoFinanceira.arredondar(total);
     }
 
+    /** Polimorfismo: retorna o saldo líquido individual de um cliente específico pelo CPF. */
+    public double getSaldo(String cpf) {
+        return exigirConta(cpf).getSaldo();
+    }
+
     /** Mostra o saldo individual de cada cliente/aplicação e o total geral. */
     public String getRelatorioSaldo() {
         StringBuilder texto = new StringBuilder();

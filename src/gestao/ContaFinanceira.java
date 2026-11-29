@@ -172,13 +172,22 @@ public class ContaFinanceira {
         return getExtrato(LocalDate.of(aIni, mIni, dIni), LocalDate.of(aFim, mFim, dFim));
     }
 
-    /** Retorna a soma do saldo líquido de todas as aplicações do cliente. */
+    /** Retorna a soma do saldo líquido de todas as aplicações do cliente (total). */
     public double getSaldo() {
         double total = 0.0;
         for (MultiplasOperacoesFinanceiras fluxo : aplicacoes) {
             total += fluxo.getSaldo();
         }
         return AplicacaoFinanceira.arredondar(total);
+    }
+
+    /** Polimorfismo: retorna o saldo líquido individual de uma aplicação específica pelo número. */
+    public double getSaldo(String numeroAplicacao) {
+        MultiplasOperacoesFinanceiras fluxo = buscarAplicacao(numeroAplicacao);
+        if (fluxo == null) {
+            throw new IllegalArgumentException("Aplicação não encontrada: " + numeroAplicacao);
+        }
+        return fluxo.getSaldo();
     }
 
     /** Mostra o saldo individual de cada aplicação e o total consolidado do cliente. */

@@ -17,23 +17,24 @@ import java.util.Scanner;
  * PONTO DE ENTRADA DO PROJETO — ITENS 8 e 9 (Menu CRUD do SGI no terminal).
  *
  * =============================================================================
- * MAPA DO PROJETO (onde fica cada item do enunciado):
- *   - Main.java                                 -> Itens 8 e 9 (este menu CRUD)
- *   - modelo/AplicacaoFinanceira.java           -> Item 1 (19 atributos, juros, IOF, IR)
- *   - modelo/OperacaoFinanceira.java            -> Item 2 (1 lançamento financeiro)
- *   - modelo/DiaSemana.java                     -> Item 3 (fórmula do dia da semana)
- *   - modelo/DADOSPESSOAIS.java                 -> Item 5 (nome, CPF e celular)
- *   - gestao/MultiplasOperacoesFinanceiras.java -> Item 4 (1 aplicação + até 100 ops)
- *   - gestao/ContaFinanceira.java               -> Item 6 (1 cliente + até 50 aplicações)
- *   - gestao/SGI.java                           -> Item 7 (até 100 clientes + arquivo)
- *   - cotacoes/BancoCentral.java                -> Item 9 (busca Dólar e Euro reais)
- *   - cotacoes/ProtocoloCotacoes.java           -> Item 9 (regras de mensagens TCP)
- *   - cotacoes/ServidorCotacoes.java            -> Item 9 (servidor TCP — tem main próprio)
- *   - cotacoes/ClienteCotacoes.java             -> Item 9 (cliente TCP)
+ * MAPA DO PROJETO (tudo organizado por módulos dentro de src/):
+ *   - src/Main.java                                 -> Itens 8 e 9 (este menu CRUD)
+ *   - src/modelo/AplicacaoFinanceira.java           -> Item 1 (19 atributos, juros, IOF, IR)
+ *   - src/modelo/OperacaoFinanceira.java            -> Item 2 (1 lançamento financeiro)
+ *   - src/modelo/DiaSemana.java                     -> Item 3 (fórmula do dia da semana)
+ *   - src/modelo/DADOSPESSOAIS.java                 -> Item 5 (nome, CPF e celular)
+ *   - src/gestao/MultiplasOperacoesFinanceiras.java -> Item 4 (1 aplicação + até 100 ops)
+ *   - src/gestao/ContaFinanceira.java               -> Item 6 (1 cliente + até 50 aplicações)
+ *   - src/gestao/SGI.java                           -> Item 7 (até 100 clientes + arquivo)
+ *   - src/cotacoes/BancoCentral.java                -> Item 9 (busca Dólar e Euro reais)
+ *   - src/cotacoes/ProtocoloCotacoes.java           -> Item 9 (regras de mensagens TCP)
+ *   - src/cotacoes/ServidorCotacoes.java            -> Item 9 (servidor TCP + Thread + main)
+ *   - src/cotacoes/ClienteCotacoes.java             -> Item 9 (cliente TCP)
+ *   - src/testes/ExecutarTestes.java                -> Testes automatizados (Itens 1 a 9)
  * =============================================================================
  *
  * Como compilar e executar:
- *   javac -encoding UTF-8 -d compilado Main.java modelo/*.java gestao/*.java cotacoes/*.java
+ *   javac -encoding UTF-8 -d compilado src/Main.java src/modelo/*.java src/gestao/*.java src/cotacoes/*.java
  *   java -cp compilado Main
  */
 public class Main {
@@ -331,15 +332,33 @@ public class Main {
         String txtPorta = lerTextoOpcional("Porta [Enter = 5050]: ", String.valueOf(ServidorCotacoes.PORTA_PADRAO));
         int porta = Integer.parseInt(txtPorta);
 
-        ClienteCotacoes cliente = new ClienteCotacoes(host, porta);
-        DadosCotacoes dados = cliente.consultarTodas();
-        sgi.definirCotacoes(dados.getSelicra(), dados.getCdir(), dados.getDolar(), dados.getEuro());
+        System.out.println("Consulta: 1=Carregar TODAS no SGI [Enter] | 2=Só SELICRA | 3=Só CDIR | 4=Só DÓLAR | 5=Só EURO");
+        String escolha = lerTextoOpcional("Opção [Enter = 1]: ", "1");
 
-        System.out.println("\nCotações carregadas com sucesso!");
-        System.out.println("  " + dados);
-        System.out.printf("  Equivalente mensal -> SELICRA: %.4f%%/mês | CDIR: %.4f%%/mês%n",
-                SGI.converterTaxaAnualParaMensal(dados.getSelicra()),
-                SGI.converterTaxaAnualParaMensal(dados.getCdir()));
+        ClienteCotacoes cliente = new ClienteCotacoes(host, porta);
+        switch (escolha) {
+            case "2":
+                System.out.printf("SELICRA: %.2f%% a.a.%n", cliente.consultarSelicra());
+                break;
+            case "3":
+                System.out.printf("CDIR: %.2f%% a.a.%n", cliente.consultarCdir());
+                break;
+            case "4":
+                System.out.printf("DÓLAR: R$ %.4f%n", cliente.consultarDolar());
+                break;
+            case "5":
+                System.out.printf("EURO: R$ %.4f%n", cliente.consultarEuro());
+                break;
+            default:
+                DadosCotacoes dados = cliente.consultarTodas();
+                sgi.definirCotacoes(dados.getSelicra(), dados.getCdir(), dados.getDolar(), dados.getEuro());
+                System.out.println("\nCotações carregadas com sucesso!");
+                System.out.println("  " + dados);
+                System.out.printf("  Equivalente mensal -> SELICRA: %.4f%%/mês | CDIR: %.4f%%/mês%n",
+                        SGI.converterTaxaAnualParaMensal(dados.getSelicra()),
+                        SGI.converterTaxaAnualParaMensal(dados.getCdir()));
+                break;
+        }
     }
 
     private static void salvarArquivo() throws IOException {
