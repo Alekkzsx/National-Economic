@@ -1,85 +1,95 @@
-package modelo;
+package aplicacao;
 
 import java.time.LocalDate;
 import java.util.Locale;
 
 /**
- * ITEM 1 — Classe para cadastro e cálculos de uma APLICAÇÃO FINANCEIRA.
+ * ITEM 1 — Representa UMA APLICAÇÃO FINANCEIRA (ex.: CDB, Tesouro, Poupança).
  *
- * Guarda todos os 19 atributos pedidos no enunciado, sincroniza automaticamente
- * taxa mensal e taxa diária (mês comercial de 30 dias), calcula rendimentos em
- * dias úteis, aplica IOF e tabela regressiva de Imposto de Renda, e controla
- * vencimento e carência de resgate.
+ * O que esta classe faz:
+ *   - Guarda todos os 19 atributos pedidos no Item 1 do enunciado.
+ *   - Mantém taxa mensal e taxa diária sempre sincronizadas (mês comercial de 30 dias).
+ *   - Calcula rendimento apenas em dias úteis (usando DiaSemana do Item 3).
+ *   - Aplica regras de IOF (0, 1 ou 2) e tabela regressiva de Imposto de Renda (0 ou 1).
+ *   - Controla vencimento, carência mínima para resgate, depósitos e resgates.
  *
- * Observação importante:
- *   - As taxas ficam em PERCENTUAL direto (ex.: 1.0 = 1% ao mês).
- *   - Classe passível de herança (não é final).
+ * Exemplo de uso:
+ *   AplicacaoFinanceira cdb = new AplicacaoFinanceira("CDB Diário", "APP-01", 1000.00, 1.0);
+ *   cdb.atualizarSaldo(); // avança 1 dia útil e calcula rendimento + impostos
+ *
+ * Observação: as taxas são em PERCENTUAL direto (ex.: 1.0 = 1% ao mês).
+ * Classe passível de herança (não é final).
  */
 public class AplicacaoFinanceira {
 
-    // Constantes com nomes claros (evitam números mágicos no código) ----------
+    // =========================================================================
+    // 1. CONSTANTES (nomes claros para não decorar números mágicos)
+    // =========================================================================
 
-    // TIPO DE RENDIMENTO (0 a 5)
-    public static final int RENDIMENTO_DIARIO = 0;      // capitaliza a cada 1 dia
-    public static final int RENDIMENTO_MENSAL = 1;      // capitaliza a cada 30 dias
-    public static final int RENDIMENTO_TRIMESTRAL = 2;  // capitaliza a cada 90 dias
-    public static final int RENDIMENTO_SEMESTRAL = 3;   // capitaliza a cada 180 dias
-    public static final int RENDIMENTO_ANUAL = 4;       // capitaliza a cada 365 dias
-    public static final int RENDIMENTO_NO_PRAZO = 5;    // capitaliza só no vencimento
+    // Tipo de rendimento (0 a 5): de quantos em quantos dias os juros viram saldo
+    public static final int RENDIMENTO_DIARIO     = 0; // a cada 1 dia
+    public static final int RENDIMENTO_MENSAL     = 1; // a cada 30 dias
+    public static final int RENDIMENTO_TRIMESTRAL = 2; // a cada 90 dias
+    public static final int RENDIMENTO_SEMESTRAL  = 3; // a cada 180 dias
+    public static final int RENDIMENTO_ANUAL      = 4; // a cada 365 dias
+    public static final int RENDIMENTO_NO_PRAZO   = 5; // só no vencimento
 
-    // TIPO DE RESGATE (0 a 4)
-    public static final int RESGATE_DIARIO = 0;         // qualquer dia
-    public static final int RESGATE_MENSAL = 1;         // múltiplos de 30 dias
-    public static final int RESGATE_TRIMESTRAL = 2;     // múltiplos de 90 dias
-    public static final int RESGATE_SEMESTRAL = 3;      // múltiplos de 180 dias
-    public static final int RESGATE_ANUAL = 4;          // múltiplos de 365 dias
+    // Tipo de resgate (0 a 4): quando é permitido sacar
+    public static final int RESGATE_DIARIO     = 0; // qualquer dia
+    public static final int RESGATE_MENSAL     = 1; // múltiplos de 30 dias
+    public static final int RESGATE_TRIMESTRAL = 2; // múltiplos de 90 dias
+    public static final int RESGATE_SEMESTRAL  = 3; // múltiplos de 180 dias
+    public static final int RESGATE_ANUAL      = 4; // múltiplos de 365 dias
 
-    // IOF (0 a 2)
-    public static final int IOF_ISENTO = 0;             // 0%
-    public static final int IOF_ATE_30_DIAS = 1;        // 3.5% até 29 dias; isento a partir de 30 dias
-    public static final int IOF_SEMPRE = 2;             // 3.5% sempre
+    // Regra de IOF (0 a 2)
+    public static final int IOF_ISENTO      = 0; // 0% (não cobra IOF)
+    public static final int IOF_ATE_30_DIAS = 1; // 3.5% até 29 dias; 0% a partir do dia 30
+    public static final int IOF_SEMPRE      = 2; // 3.5% sempre
 
-    // IMPOSTO DE RENDA (0 ou 1)
-    public static final int IR_ISENTO = 0;              // 0%
-    public static final int IR_TABELA_REGRESSIVA = 1;   // 22.5% -> 20% -> 17.5% -> 15%
+    // Regra de Imposto de Renda (0 ou 1)
+    public static final int IR_ISENTO            = 0; // 0% (isento de IR)
+    public static final int IR_TABELA_REGRESSIVA = 1; // 22.5% -> 20% -> 17.5% -> 15%
 
-    // Os 19 atributos obrigatórios do Item 1.1 --------------------------------
+    // =========================================================================
+    // 2. ATRIBUTOS (os 19 obrigatórios numerados de 1 a 19 + 5 controles internos)
+    // =========================================================================
 
     private String nomeAplicacao = "Aplicação Padrão"; // 1. Nome da aplicação
     private String numeroAplicacao = "0";              // 2. Número único da aplicação
     private double valorAplicado = 0.0;                // 3. Valor aplicado inicial (R$)
-    private double rendimentoAtualBruto = 0.0;         // 4. Rendimento bruto sem descontar impostos (R$)
+    private double rendimentoAtualBruto = 0.0;         // 4. Rendimento bruto acumulado (R$)
     private double rendimentoAtualLiquido = 0.0;       // 5. Rendimento líquido após impostos (R$)
-    private double valorResgate = 0.0;                 // 6. Total já resgatado (R$)
+    private double valorResgate = 0.0;                 // 6. Total já resgatado pelo cliente (R$)
     private double valorAtualBruto = 0.0;              // 7. Valor bruto atual (R$)
     private double valorAtualLiquido = 0.0;            // 8. Valor líquido atual (R$)
     private double taxaMensal = 0.0;                   // 9. Taxa mensal (%)
     private double taxaDiaria = 0.0;                   // 10. Taxa diária (%) = taxaMensal / 30
     private int tipoRendimento = RENDIMENTO_DIARIO;    // 11. Tipo de rendimento (0 a 5)
-    private int tempoFinalVencimento = 0;              // 12. Vencimento em dias (0 = sem vencimento)
+    private int tempoFinalVencimento = 0;              // 12. Dias até o vencimento (0 = sem fim)
     private int tempoMinimoPermanencia = 0;            // 13. Carência mínima para resgate (dias)
     private int tipoResgate = RESGATE_DIARIO;          // 14. Tipo de resgate (0 a 4)
     private int iof = IOF_ATE_30_DIAS;                 // 15. Regra de IOF (0 a 2)
     private int tipoImposto = IR_TABELA_REGRESSIVA;    // 16. Regra de IR (0 ou 1)
-    private int diasCorridos = 0;                      // 17. Dias corridos (incrementarDia)
-    private int diasEfetivos = 0;                      // 18. Dias úteis de cálculo (incrementarDiaAplicacao)
-    private double impostoAtualDevido = 0.0;           // 19. Total de impostos devidos: IOF + IR (R$)
+    private int diasCorridos = 0;                      // 17. Dias corridos desde o dia zero
+    private int diasEfetivos = 0;                      // 18. Dias úteis efetivos de cálculo
+    private double impostoAtualDevido = 0.0;           // 19. Imposto devido atual: IOF + IR (R$)
 
-    // Controles internos simples (capitalização composta e datas) -------------
+    // Controles internos (para juros compostos e controle de datas)
+    private double saldoBase = 0.0;                    // Capital sobre o qual os juros rendem
+    private double rendimentoPendente = 0.0;           // Juros esperando fechar o ciclo
+    private int diasNoCiclo = 0;                       // Dias passados desde o último crédito
+    private LocalDate dataCadastro = LocalDate.now();  // Dia zero (não rende no dia do cadastro)
+    private LocalDate dataUltimaAtualizacao = null;    // Evita calcular o mesmo dia 2 vezes
 
-    private double saldoBase = 0.0;                    // capital sobre o qual os juros incidem
-    private double rendimentoPendente = 0.0;           // juros aguardando fechar o ciclo do tipoRendimento
-    private int diasNoCiclo = 0;                       // dias corridos desde o último crédito de juros
-    private LocalDate dataCadastro = LocalDate.now();  // dia zero (não rende no dia do cadastro)
-    private LocalDate dataUltimaAtualizacao = null;    // evita render 2 vezes na mesma data
+    // =========================================================================
+    // 3. CONSTRUTORES
+    // =========================================================================
 
-    // Construtores ------------------------------------------------------------
-
-    /** Construtor vazio (facilita herança e leitura de arquivo). */
+    /** Construtor vazio (facilita herança e reconstrução ao ler arquivo). */
     public AplicacaoFinanceira() {
     }
 
-    /** Construtor simples (usa opções padrão: rendimento/resgate diário, IOF 30d, IR regressivo). */
+    /** Construtor simples com opções padrão (rendimento/resgate diário, IOF 30d, IR regressivo). */
     public AplicacaoFinanceira(String nome, String numero, double valorAplicado, double taxaMensal) {
         inicializar(nome, numero, valorAplicado, taxaMensal,
                 RENDIMENTO_DIARIO, 0, 0, RESGATE_DIARIO, IOF_ATE_30_DIAS, IR_TABELA_REGRESSIVA,
@@ -94,10 +104,11 @@ public class AplicacaoFinanceira {
                 tipoRendimento, vencimento, permanencia, tipoResgate, iof, tipoImposto, dataCadastro);
     }
 
-    // Inicializa tudo no dia zero (sem chamar métodos sobrescrevíveis no construtor)
+    // Valida tudo e configura o estado inicial no dia zero (sem chamar métodos sobrescrevíveis)
     private void inicializar(String nome, String numero, double valor, double taxaMensal,
                              int tipoRendimento, int vencimento, int permanencia,
                              int tipoResgate, int iof, int tipoImposto, LocalDate data) {
+        // Passo 1: valida os dados recebidos
         if (nome == null || nome.trim().isEmpty()) {
             throw new IllegalArgumentException("O nome da aplicação é obrigatório.");
         }
@@ -118,7 +129,7 @@ public class AplicacaoFinanceira {
             throw new IllegalArgumentException("Vencimento e permanência não podem ser negativos.");
         }
         if (vencimento > 0 && permanencia > vencimento) {
-            throw new IllegalArgumentException("Permanência mínima não pode superar o vencimento.");
+            throw new IllegalArgumentException("A permanência mínima não pode ser maior que o vencimento.");
         }
         if (tipoResgate < 0 || tipoResgate > 4) {
             throw new IllegalArgumentException("Tipo de resgate deve ser de 0 a 4.");
@@ -133,6 +144,7 @@ public class AplicacaoFinanceira {
             throw new IllegalArgumentException("A data de cadastro é obrigatória.");
         }
 
+        // Passo 2: grava os atributos principais no dia zero (ainda sem rendimento nem imposto)
         this.nomeAplicacao = nome.trim();
         this.numeroAplicacao = numero.trim();
         this.valorAplicado = valorInicial;
@@ -140,7 +152,7 @@ public class AplicacaoFinanceira {
         this.valorAtualBruto = valorInicial;
         this.valorAtualLiquido = valorInicial;
         this.taxaMensal = taxaMensal;
-        this.taxaDiaria = taxaMensal / 30.0;
+        this.taxaDiaria = taxaMensal / 30.0; // sincronização automática para 30 dias
         this.tipoRendimento = tipoRendimento;
         this.tempoFinalVencimento = vencimento;
         this.tempoMinimoPermanencia = permanencia;
@@ -149,6 +161,8 @@ public class AplicacaoFinanceira {
         this.tipoImposto = tipoImposto;
         this.dataCadastro = data;
         this.dataUltimaAtualizacao = null;
+
+        // Passo 3: zera os contadores e acumuladores
         this.diasCorridos = 0;
         this.diasEfetivos = 0;
         this.diasNoCiclo = 0;
@@ -159,21 +173,23 @@ public class AplicacaoFinanceira {
         this.impostoAtualDevido = 0.0;
     }
 
-    /** Arredonda um valor em reais para 2 casas decimais (centavos). */
+    /** Arredonda qualquer valor em reais para 2 casas decimais (centavos). */
     public static double arredondar(double valor) {
         return Math.round(valor * 100.0) / 100.0;
     }
 
-    // Métodos obrigatórios do Item 1.2 ----------------------------------------
+    // =========================================================================
+    // 4. REGRAS PRINCIPAIS (cadastro, dias, rendimento, impostos, depósito/resgate)
+    // =========================================================================
 
-    /** Cadastra os dados básicos usando as opções padrão. */
+    /** Cadastra a aplicação usando as regras padrão (polimorfismo por sobrecarga). */
     public void setCadastro(String nome, String numero, double valor, double taxaMensal) {
         inicializar(nome, numero, valor, taxaMensal,
                 RENDIMENTO_DIARIO, 0, 0, RESGATE_DIARIO, IOF_ATE_30_DIAS, IR_TABELA_REGRESSIVA,
                 this.dataCadastro);
     }
 
-    /** Cadastra todos os parâmetros da aplicação (polimorfismo por sobrecarga). */
+    /** Cadastra a aplicação informando todas as regras (polimorfismo por sobrecarga). */
     public void setCadastro(String nome, String numero, double valor, double taxaMensal,
                             int tipoRendimento, int vencimento, int permanencia,
                             int tipoResgate, int iof, int tipoImposto) {
@@ -182,13 +198,13 @@ public class AplicacaoFinanceira {
                 this.dataCadastro);
     }
 
-    /** Incrementa em 1 o contador de dias corridos (desde o dia zero). */
+    /** Soma 1 dia no contador de dias corridos (desde o dia do cadastro). */
     public void incrementarDia() {
         this.diasCorridos++;
         this.diasNoCiclo++;
     }
 
-    /** Incrementa em 1 o contador de dias efetivos (dias úteis de cálculo). */
+    /** Soma 1 dia no contador de dias efetivos (dias úteis de cálculo). */
     public void incrementarDiaAplicacao() {
         this.diasEfetivos++;
     }
@@ -198,107 +214,128 @@ public class AplicacaoFinanceira {
         incrementarDiaAplicacao();
     }
 
-    // Cálculo de rendimento, IOF e Imposto de Renda ---------------------------
-
-    /** Processa 1 dia útil completo (avança dias corridos + efetivos e calcula juros). */
+    /** Processa 1 dia útil completo (calcula juros e recalcula impostos). */
     public void atualizarSaldo() {
         atualizarSaldo(true);
     }
 
     /**
-     * Processa 1 dia civil:
-     *   Passo 1: sempre avança diasCorridos (incrementarDia)
+     * Processa 1 dia civil completo:
+     *   Passo 1: avança os dias corridos (incrementarDia)
      *   Passo 2: se for dia útil e estiver dentro do vencimento, calcula o rendimento do dia
-     *   Passo 3: se fechou o ciclo do tipoRendimento, soma os juros pendentes ao saldoBase
-     *   Passo 4: recalcula IOF, IR, rendimento líquido e valores atuais
+     *   Passo 3: se fechou o ciclo do tipoRendimento, incorpora os juros ao saldoBase
+     *   Passo 4: recalcula IOF, IR, rendimento líquido e saldos atualizados
      */
     public void atualizarSaldo(boolean ehDiaUtil) {
+        // Passo 1: sempre conta mais 1 dia corrido
         incrementarDia();
 
+        // Passo 2: só rende em dia útil e enquanto não passou do vencimento
         if (ehDiaUtil) {
             incrementarDiaAplicacao();
             boolean dentroDoPrazo = (tempoFinalVencimento == 0) || (diasCorridos <= tempoFinalVencimento);
             if (dentroDoPrazo && saldoBase > 0 && taxaDiaria > 0) {
-                double jurosDia = arredondar(saldoBase * (taxaDiaria / 100.0));
-                rendimentoPendente = arredondar(rendimentoPendente + jurosDia);
-                rendimentoAtualBruto = arredondar(rendimentoAtualBruto + jurosDia);
+                double jurosDoDia = arredondar(saldoBase * (taxaDiaria / 100.0));
+                rendimentoPendente = arredondar(rendimentoPendente + jurosDoDia);
+                rendimentoAtualBruto = arredondar(rendimentoAtualBruto + jurosDoDia);
             }
         }
 
+        // Passo 3: se completou o ciclo (diário, mensal, etc.), soma os juros pendentes ao saldo
         if (fechouCicloRendimento()) {
-            creditarPendentes();
+            creditarJurosPendentes();
             diasNoCiclo = 0;
         }
 
+        // Passo 4: atualiza impostos e valores bruto e líquido
         recalcularPosicao();
     }
 
-    /** Avança dia a dia até dataAlvo, usando DiaSemana (Item 3) para render só de seg a sex. */
+    /**
+     * Avança dia por dia até dataAlvo usando DiaSemana (Item 3).
+     * Se a aplicação já foi atualizada até dataAlvo, não recalcula duas vezes.
+     */
     public void atualizarSaldo(LocalDate dataAlvo) {
         if (dataAlvo == null || dataAlvo.isBefore(dataCadastro)) {
             throw new IllegalArgumentException("Data de atualização inválida (anterior ao cadastro).");
         }
-        // Se já atualizou até essa data, não calcula de novo
         if (dataUltimaAtualizacao != null && !dataAlvo.isAfter(dataUltimaAtualizacao)) {
-            return;
+            return; // já estava atualizada até esta data
         }
 
-        // Dia do cadastro é o dia zero: começamos a contar no dia seguinte
-        LocalDate diaAtual = (dataUltimaAtualizacao == null)
-                ? dataCadastro.plusDays(1)
-                : dataUltimaAtualizacao.plusDays(1);
+        // Passo 1: descobre qual é o primeiro dia que ainda falta calcular
+        LocalDate diaAtual;
+        if (dataUltimaAtualizacao == null) {
+            diaAtual = dataCadastro.plusDays(1); // dia do cadastro é o dia zero
+        } else {
+            diaAtual = dataUltimaAtualizacao.plusDays(1);
+        }
 
+        // Passo 2: percorre cada dia até dataAlvo, rendendo apenas de segunda a sexta
         while (!diaAtual.isAfter(dataAlvo)) {
-            atualizarSaldo(DiaSemana.ehDiaUtil(diaAtual));
+            boolean diaUtil = DiaSemana.ehDiaUtil(diaAtual);
+            atualizarSaldo(diaUtil);
             diaAtual = diaAtual.plusDays(1);
         }
+
+        // Passo 3: guarda a última data já processada
         this.dataUltimaAtualizacao = dataAlvo;
     }
 
+    // Verifica se completou o número de dias do ciclo escolhido em tipoRendimento
     private boolean fechouCicloRendimento() {
-        if (tipoRendimento == RENDIMENTO_DIARIO)     return diasNoCiclo >= 1;
-        if (tipoRendimento == RENDIMENTO_MENSAL)     return diasNoCiclo >= 30;
-        if (tipoRendimento == RENDIMENTO_TRIMESTRAL) return diasNoCiclo >= 90;
-        if (tipoRendimento == RENDIMENTO_SEMESTRAL)  return diasNoCiclo >= 180;
-        if (tipoRendimento == RENDIMENTO_ANUAL)      return diasNoCiclo >= 365;
-        if (tipoRendimento == RENDIMENTO_NO_PRAZO)   return tempoFinalVencimento > 0 && diasCorridos >= tempoFinalVencimento;
-        return false;
+        switch (tipoRendimento) {
+            case RENDIMENTO_DIARIO:     return diasNoCiclo >= 1;
+            case RENDIMENTO_MENSAL:     return diasNoCiclo >= 30;
+            case RENDIMENTO_TRIMESTRAL: return diasNoCiclo >= 90;
+            case RENDIMENTO_SEMESTRAL:  return diasNoCiclo >= 180;
+            case RENDIMENTO_ANUAL:      return diasNoCiclo >= 365;
+            case RENDIMENTO_NO_PRAZO:   return tempoFinalVencimento > 0 && diasCorridos >= tempoFinalVencimento;
+            default:                    return false;
+        }
     }
 
-    private void creditarPendentes() {
+    // Move os juros pendentes para dentro do saldoBase (juros compostos)
+    private void creditarJurosPendentes() {
         if (rendimentoPendente > 0) {
             saldoBase = arredondar(saldoBase + rendimentoPendente);
             rendimentoPendente = 0.0;
         }
     }
 
-    /** Calcula o IOF (em R$) conforme as 3 opções do enunciado. */
+    /** Calcula o IOF devido em reais conforme a regra (0=isento, 1=até 30 dias, 2=sempre). */
     public double calcularValorIOF() {
         if (rendimentoAtualBruto <= 0 || iof == IOF_ISENTO) {
             return 0.0;
         }
         if (iof == IOF_ATE_30_DIAS && diasCorridos >= 30) {
-            return 0.0; // isento após completar 30 dias
+            return 0.0; // ficou isento ao completar 30 dias corridos
         }
-        return arredondar(rendimentoAtualBruto * 0.035); // 3.5%
+        return arredondar(rendimentoAtualBruto * 0.035); // 3,5%
     }
 
-    /** Calcula o IR (em R$) pela tabela regressiva sobre (rendimento bruto - IOF). */
+    /** Calcula o Imposto de Renda em reais usando a tabela regressiva sobre (rendimento - IOF). */
     public double calcularValorIR(double valorIOF) {
         if (rendimentoAtualBruto <= 0 || tipoImposto == IR_ISENTO) {
             return 0.0;
         }
-        double baseIR = Math.max(0.0, rendimentoAtualBruto - valorIOF);
-        double aliquota;
-        if (diasCorridos <= 180)      aliquota = 0.225; // 0 a 180 dias: 22.50%
-        else if (diasCorridos <= 360) aliquota = 0.200; // 181 a 360 dias: 20.00%
-        else if (diasCorridos <= 720) aliquota = 0.175; // 361 a 720 dias: 17.50%
-        else                          aliquota = 0.150; // acima de 720 dias: 15.00%
 
-        return arredondar(baseIR * aliquota);
+        double baseCalculo = Math.max(0.0, rendimentoAtualBruto - valorIOF);
+        double aliquota;
+        if (diasCorridos <= 180) {
+            aliquota = 0.225; // 0 a 180 dias: 22,5%
+        } else if (diasCorridos <= 360) {
+            aliquota = 0.200; // 181 a 360 dias: 20,0%
+        } else if (diasCorridos <= 720) {
+            aliquota = 0.175; // 361 a 720 dias: 17,5%
+        } else {
+            aliquota = 0.150; // acima de 720 dias: 15,0%
+        }
+
+        return arredondar(baseCalculo * aliquota);
     }
 
-    /** Recalcula impostos e atualiza os valores bruto e líquido. */
+    /** Recalcula impostos (IOF + IR), rendimento líquido e valores bruto/líquido atuais. */
     public void recalcularPosicao() {
         double valorIOF = calcularValorIOF();
         double valorIR = calcularValorIR(valorIOF);
@@ -308,50 +345,53 @@ public class AplicacaoFinanceira {
         this.valorAtualLiquido = arredondar(Math.max(0.0, valorAtualBruto - impostoAtualDevido));
     }
 
-    // Depósito e Resgate ------------------------------------------------------
-
-    /** Soma um novo depósito ao saldo principal. */
+    /** Registra um novo depósito na aplicação. */
     public void registrarDeposito(double valor) {
-        double dep = arredondar(valor);
-        if (dep <= 0) {
+        double deposito = arredondar(valor);
+        if (deposito <= 0) {
             throw new IllegalArgumentException("O depósito deve ser maior que zero.");
         }
-        this.saldoBase = arredondar(this.saldoBase + dep);
+        this.saldoBase = arredondar(this.saldoBase + deposito);
         recalcularPosicao();
     }
 
-    /** Verifica se o resgate é permitido hoje (carência mínima e tipo de resgate). */
+    /** Verifica se o cliente já pode fazer resgate hoje (carência mínima e tipo de resgate). */
     public boolean podeResgatar() {
         if (diasCorridos < tempoMinimoPermanencia) {
-            return false;
+            return false; // ainda está dentro da carência mínima
         }
         if (tempoFinalVencimento > 0 && diasCorridos >= tempoFinalVencimento) {
-            return true; // título vencido sempre pode ser resgatado
+            return true; // aplicação vencida sempre pode ser resgatada
         }
+
         int intervalo = 1;
-        if (tipoResgate == RESGATE_MENSAL)          intervalo = 30;
-        else if (tipoResgate == RESGATE_TRIMESTRAL) intervalo = 90;
-        else if (tipoResgate == RESGATE_SEMESTRAL)  intervalo = 180;
-        else if (tipoResgate == RESGATE_ANUAL)      intervalo = 365;
+        switch (tipoResgate) {
+            case RESGATE_MENSAL:     intervalo = 30;  break;
+            case RESGATE_TRIMESTRAL: intervalo = 90;  break;
+            case RESGATE_SEMESTRAL:  intervalo = 180; break;
+            case RESGATE_ANUAL:      intervalo = 365; break;
+            default:                 intervalo = 1;   break;
+        }
         return intervalo == 1 || (diasCorridos % intervalo == 0);
     }
 
-    /** Realiza um resgate parcial ou total respeitando carência e saldo líquido. */
+    /** Registra um resgate parcial ou total respeitando carência e saldo líquido disponível. */
     public void registrarResgate(double valor) {
         double resgate = arredondar(valor);
         if (resgate <= 0) {
             throw new IllegalArgumentException("O resgate deve ser maior que zero.");
         }
         if (!podeResgatar()) {
-            throw new IllegalStateException("Resgate bloqueado pela carência ou tipo de resgate.");
+            throw new IllegalStateException("Resgate bloqueado pela carência mínima ou regra de resgate.");
         }
         if (resgate > valorAtualLiquido) {
-            throw new IllegalArgumentException(String.format("Saldo líquido insuficiente (R$ %.2f).", valorAtualLiquido));
+            throw new IllegalArgumentException(
+                    String.format("Saldo líquido insuficiente (disponível: R$ %.2f).", valorAtualLiquido));
         }
 
-        creditarPendentes();
+        creditarJurosPendentes();
         if (resgate == valorAtualLiquido) {
-            this.saldoBase = 0.0;
+            this.saldoBase = 0.0; // resgate total
         } else {
             this.saldoBase = arredondar(Math.max(0.0, this.saldoBase - resgate));
         }
@@ -359,58 +399,63 @@ public class AplicacaoFinanceira {
         recalcularPosicao();
     }
 
-    // Conversão simples para arquivo texto (.txt separado por ;) --------------
+    // =========================================================================
+    // 5. SALVAR E LER ARQUIVO (formato texto simples separado por ;)
+    // =========================================================================
 
-    /** Converte todos os atributos desta aplicação para 1 linha de texto. */
+    /** Converte todos os atributos desta aplicação em 1 linha de texto. */
     public String toLinhaArquivo() {
         String nomeLimpo = nomeAplicacao.replace(";", ",").replace("\n", " ");
-        String numLimpo = numeroAplicacao.replace(";", ",").replace("\n", " ");
-        String ult = (dataUltimaAtualizacao == null) ? "NULA" : dataUltimaAtualizacao.toString();
+        String numeroLimpo = numeroAplicacao.replace(";", ",").replace("\n", " ");
+        String ultimaData = (dataUltimaAtualizacao == null) ? "NULA" : dataUltimaAtualizacao.toString();
 
         return String.format(Locale.US,
                 "APLICACAO;%s;%s;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.10f;%.10f;%d;%d;%d;%d;%d;%d;%d;%d;%.2f;%.2f;%.2f;%d;%s;%s",
-                nomeLimpo, numLimpo, valorAplicado, rendimentoAtualBruto, rendimentoAtualLiquido,
+                nomeLimpo, numeroLimpo, valorAplicado, rendimentoAtualBruto, rendimentoAtualLiquido,
                 valorResgate, valorAtualBruto, valorAtualLiquido, taxaMensal, taxaDiaria,
                 tipoRendimento, tempoFinalVencimento, tempoMinimoPermanencia, tipoResgate,
                 iof, tipoImposto, diasCorridos, diasEfetivos, impostoAtualDevido,
-                saldoBase, rendimentoPendente, diasNoCiclo, dataCadastro.toString(), ult);
+                saldoBase, rendimentoPendente, diasNoCiclo, dataCadastro.toString(), ultimaData);
     }
 
-    /** Reconstrói uma AplicacaoFinanceira completa a partir de uma linha salva no arquivo. */
+    /** Reconstrói uma AplicacaoFinanceira completa a partir de 1 linha lida do arquivo. */
     public static AplicacaoFinanceira fromLinhaArquivo(String linha) {
         String[] p = linha.split(";", -1);
         if (p.length < 25 || !"APLICACAO".equals(p[0])) {
-            throw new IllegalArgumentException("Linha de aplicação inválida: " + linha);
+            throw new IllegalArgumentException("Linha de aplicação inválida no arquivo: " + linha);
         }
-        AplicacaoFinanceira a = new AplicacaoFinanceira();
-        a.nomeAplicacao = p[1];
-        a.numeroAplicacao = p[2];
-        a.valorAplicado = Double.parseDouble(p[3]);
-        a.rendimentoAtualBruto = Double.parseDouble(p[4]);
-        a.rendimentoAtualLiquido = Double.parseDouble(p[5]);
-        a.valorResgate = Double.parseDouble(p[6]);
-        a.valorAtualBruto = Double.parseDouble(p[7]);
-        a.valorAtualLiquido = Double.parseDouble(p[8]);
-        a.taxaMensal = Double.parseDouble(p[9]);
-        a.taxaDiaria = Double.parseDouble(p[10]);
-        a.tipoRendimento = Integer.parseInt(p[11]);
-        a.tempoFinalVencimento = Integer.parseInt(p[12]);
-        a.tempoMinimoPermanencia = Integer.parseInt(p[13]);
-        a.tipoResgate = Integer.parseInt(p[14]);
-        a.iof = Integer.parseInt(p[15]);
-        a.tipoImposto = Integer.parseInt(p[16]);
-        a.diasCorridos = Integer.parseInt(p[17]);
-        a.diasEfetivos = Integer.parseInt(p[18]);
-        a.impostoAtualDevido = Double.parseDouble(p[19]);
-        a.saldoBase = Double.parseDouble(p[20]);
-        a.rendimentoPendente = Double.parseDouble(p[21]);
-        a.diasNoCiclo = Integer.parseInt(p[22]);
-        a.dataCadastro = LocalDate.parse(p[23]);
-        a.dataUltimaAtualizacao = "NULA".equals(p[24]) ? null : LocalDate.parse(p[24]);
-        return a;
+
+        AplicacaoFinanceira app = new AplicacaoFinanceira();
+        app.nomeAplicacao = p[1];
+        app.numeroAplicacao = p[2];
+        app.valorAplicado = Double.parseDouble(p[3]);
+        app.rendimentoAtualBruto = Double.parseDouble(p[4]);
+        app.rendimentoAtualLiquido = Double.parseDouble(p[5]);
+        app.valorResgate = Double.parseDouble(p[6]);
+        app.valorAtualBruto = Double.parseDouble(p[7]);
+        app.valorAtualLiquido = Double.parseDouble(p[8]);
+        app.taxaMensal = Double.parseDouble(p[9]);
+        app.taxaDiaria = Double.parseDouble(p[10]);
+        app.tipoRendimento = Integer.parseInt(p[11]);
+        app.tempoFinalVencimento = Integer.parseInt(p[12]);
+        app.tempoMinimoPermanencia = Integer.parseInt(p[13]);
+        app.tipoResgate = Integer.parseInt(p[14]);
+        app.iof = Integer.parseInt(p[15]);
+        app.tipoImposto = Integer.parseInt(p[16]);
+        app.diasCorridos = Integer.parseInt(p[17]);
+        app.diasEfetivos = Integer.parseInt(p[18]);
+        app.impostoAtualDevido = Double.parseDouble(p[19]);
+        app.saldoBase = Double.parseDouble(p[20]);
+        app.rendimentoPendente = Double.parseDouble(p[21]);
+        app.diasNoCiclo = Integer.parseInt(p[22]);
+        app.dataCadastro = LocalDate.parse(p[23]);
+        app.dataUltimaAtualizacao = "NULA".equals(p[24]) ? null : LocalDate.parse(p[24]);
+        return app;
     }
 
-    // Getters e Setters de TODOS os 19 atributos (+ controles) ----------------
+    // =========================================================================
+    // 6. GETTERS E SETTERS (para todos os 19 atributos + controles)
+    // =========================================================================
 
     public String getNomeAplicacao() { return nomeAplicacao; }
     public void setNomeAplicacao(String nome) {
@@ -425,25 +470,25 @@ public class AplicacaoFinanceira {
     }
 
     public double getValorAplicado() { return valorAplicado; }
-    public void setValorAplicado(double v) {
-        if (v <= 0) throw new IllegalArgumentException("Valor aplicado deve ser positivo.");
-        this.valorAplicado = arredondar(v);
+    public void setValorAplicado(double valor) {
+        if (valor <= 0) throw new IllegalArgumentException("Valor aplicado deve ser positivo.");
+        this.valorAplicado = arredondar(valor);
     }
 
     public double getRendimentoAtualBruto() { return rendimentoAtualBruto; }
-    public void setRendimentoAtualBruto(double v) { this.rendimentoAtualBruto = arredondar(Math.max(0.0, v)); }
+    public void setRendimentoAtualBruto(double valor) { this.rendimentoAtualBruto = arredondar(Math.max(0.0, valor)); }
 
     public double getRendimentoAtualLiquido() { return rendimentoAtualLiquido; }
-    public void setRendimentoAtualLiquido(double v) { this.rendimentoAtualLiquido = arredondar(Math.max(0.0, v)); }
+    public void setRendimentoAtualLiquido(double valor) { this.rendimentoAtualLiquido = arredondar(Math.max(0.0, valor)); }
 
     public double getValorResgate() { return valorResgate; }
-    public void setValorResgate(double v) { this.valorResgate = arredondar(Math.max(0.0, v)); }
+    public void setValorResgate(double valor) { this.valorResgate = arredondar(Math.max(0.0, valor)); }
 
     public double getValorAtualBruto() { return valorAtualBruto; }
-    public void setValorAtualBruto(double v) { this.valorAtualBruto = arredondar(Math.max(0.0, v)); }
+    public void setValorAtualBruto(double valor) { this.valorAtualBruto = arredondar(Math.max(0.0, valor)); }
 
     public double getValorAtualLiquido() { return valorAtualLiquido; }
-    public void setValorAtualLiquido(double v) { this.valorAtualLiquido = arredondar(Math.max(0.0, v)); }
+    public void setValorAtualLiquido(double valor) { this.valorAtualLiquido = arredondar(Math.max(0.0, valor)); }
 
     /** Atualiza taxa mensal (%) e recalcula automaticamente taxa diária para 30 dias. */
     public double getTaxaMensal() { return taxaMensal; }
@@ -513,10 +558,13 @@ public class AplicacaoFinanceira {
     }
 
     public double getImpostoAtualDevido() { return impostoAtualDevido; }
-    public void setImpostoAtualDevido(double v) { this.impostoAtualDevido = arredondar(Math.max(0.0, v)); }
+    public void setImpostoAtualDevido(double valor) { this.impostoAtualDevido = arredondar(Math.max(0.0, valor)); }
 
     public double getSaldoBase() { return saldoBase; }
-    public void setSaldoBase(double v) { this.saldoBase = arredondar(Math.max(0.0, v)); recalcularPosicao(); }
+    public void setSaldoBase(double valor) {
+        this.saldoBase = arredondar(Math.max(0.0, valor));
+        recalcularPosicao();
+    }
 
     public LocalDate getDataCadastro() { return dataCadastro; }
     public void setDataCadastro(LocalDate data) {
@@ -526,6 +574,10 @@ public class AplicacaoFinanceira {
 
     public LocalDate getDataUltimaAtualizacao() { return dataUltimaAtualizacao; }
     public void setDataUltimaAtualizacao(LocalDate data) { this.dataUltimaAtualizacao = data; }
+
+    // =========================================================================
+    // 7. TEXTO DE EXIBIÇÃO (sobreposição do método toString)
+    // =========================================================================
 
     @Override
     public String toString() {

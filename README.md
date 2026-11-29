@@ -1,119 +1,95 @@
-# SGI — Sistema de Gestão de Investimentos (Atividade 011)
+# National Economic — SGI (Sistema de Gestão de Investimentos)
 
-Projeto em **Java básico e puro** (sem bibliotecas externas, sem frameworks e sem recursos complicados), todo organizado por módulos dentro de **`src/`** com **`src/Main.java`** como ponto de entrada — atendendo 100% dos **9 itens da Atividade 011**.
-
----
-
-## Onde Fica Cada Coisa
-
-```text
-National-Economic/
-├── README.md                                       # Este guia
-├── executar_testes.sh                              # Compila src/ e roda todos os testes
-├── dados/                                          # Criada ao salvar arquivos .txt
-└── src/                                            # COMPORTA TODO O CÓDIGO DO PROJETO
-    ├── Main.java                                   # Raiz de src/ — Menu CRUD (Itens 8 e 9)
-    │
-    ├── modelo/                                     # Módulo 1 — Dados e cálculos (Itens 1, 2, 3 e 5)
-    │   ├── AplicacaoFinanceira.java                # Item 1 — 19 atributos, taxas 30d, juros, IOF e IR
-    │   ├── OperacaoFinanceira.java                 # Item 2 — 1 operação (dia, mês, ano, valor, descrição)
-    │   ├── DiaSemana.java                          # Item 3 — Fórmula exata do dia da semana (0..6 e nome)
-    │   └── DADOSPESSOAIS.java                      # Item 5 — Nome, CPF validado e celular
-    │
-    ├── gestao/                                     # Módulo 2 — Listas, extratos, saldos e arquivos (Itens 4, 6 e 7)
-    │   ├── MultiplasOperacoesFinanceiras.java      # Item 4 — 1 aplicação + até 100 operações + arquivo
-    │   ├── ContaFinanceira.java                    # Item 6 — 1 cliente + agência/conta + até 50 aplicações
-    │   └── SGI.java                                # Item 7 — Sistema completo para até 100 clientes
-    │
-    ├── cotacoes/                                   # Módulo 3 — Cliente/Servidor TCP + Thread + BCB (Item 9)
-    │   ├── BancoCentral.java                       # Busca Dólar e Euro reais (sem regex)
-    │   ├── ProtocoloCotacoes.java                  # Regras simples de mensagens TCP
-    │   ├── ServidorCotacoes.java                   # Servidor TCP multithread (tem main próprio)
-    │   └── ClienteCotacoes.java                    # Cliente TCP que consulta o servidor
-    │
-    └── testes/                                     # Módulo 4 — Testes automatizados (Itens 1 a 9)
-        ├── ExecutarTestes.java
-        ├── TesteItem1_AplicacaoFinanceira.java
-        ├── TesteItem2_OperacaoFinanceira.java
-        ├── TesteItem3_DiaSemana.java
-        ├── TesteItem4_MultiplasOperacoes.java
-        ├── TesteItem5_DadosPessoais.java
-        ├── TesteItem6_ContaFinanceira.java
-        ├── TesteItem7_SGI.java
-        └── TesteItem9_ServidorClienteCotacoes.java
-```
+Projeto da disciplina **Paradigma e Programação Orientada a Objetos (PUC-Campinas — Atividade 011)** implementado em **Java SE puro** (zero bibliotecas externas, zero frameworks, zero valores mockados), organizado em código simples, direto e didático para que qualquer iniciante entenda cada arquivo no primeiro olhar.
 
 ---
 
-## Como Compilar e Rodar
+## Como Compilar e Rodar (1 único comando!)
 
-### 1. Compilar tudo
-
-```bash
-rm -rf compilado && mkdir -p compilado
-javac -encoding UTF-8 -d compilado src/Main.java src/modelo/*.java src/gestao/*.java src/cotacoes/*.java
-```
-
-### 2. Ligar o Servidor de Cotações (Item 9 — Terminal 1)
-
-Informando porta, `SELICRA` (% ao ano) e `CDIR` (% ao ano):
+Ao iniciar o `Main`, ele **sobe automaticamente o `ServidorCotacoes` em segundo plano (`Thread` própria)** buscando **Dólar e Euro reais na API PTAX do Banco Central**, consulta as cotações via **Socket TCP (`ClienteCotacoes` + `Protocolo`)** e abre o **Menu CRUD do SGI** pronto para uso:
 
 ```bash
-java -cp compilado cotacoes.ServidorCotacoes 5050 10.50 10.40
-```
-
-Ou rodando sem argumentos para digitar tudo no terminal:
-
-```bash
-java -cp compilado cotacoes.ServidorCotacoes
-```
-
-> O servidor busca automaticamente **Dólar** e **Euro** reais no Banco Central (PTAX). Se o computador estiver sem internet na hora da apresentação, ele avisa e permite digitar valores manuais para continuar funcionando normalmente.
-
-### 3. Abrir o Menu CRUD do SGI (Itens 8 e 9 — Terminal 2)
-
-```bash
+mkdir -p compilado
+javac -encoding UTF-8 -d compilado src/Main.java src/aplicacao/*.java src/cliente/*.java src/sistema/*.java src/servidor/*.java
 java -cp compilado Main
 ```
 
-Use a **opção 14** no menu para conectar ao servidor e carregar `SELICRA`, `CDIR`, `DÓLAR` e `EURO` (ou testar cada comando individual do protocolo). Depois disso você pode usar `SELICRA`/`CDIR` ao cadastrar aplicações (opção 6), informar valores em Reais/Dólar/Euro (opções 6 e 9) e ver saldos convertidos (opções 10 e 11).
+### Opções extras de execução
+- **Definir SELICRA e CDIR customizadas ao iniciar:**
+  ```bash
+  java -cp compilado Main 12.25 11.75
+  ```
+- **Rodar em 2 terminais separados** (se quiser demonstrar servidor e cliente separados na apresentação):
+  ```bash
+  # Terminal 1 — Servidor de Cotações (porta, SELICRA, CDIR)
+  java -cp compilado servidor.ServidorCotacoes 5050 10.50 10.40
 
-### 4. Rodar todos os testes automatizados
-
-```bash
-./executar_testes.sh
-```
-
----
-
-## Protocolo do Servidor de Cotações (Item 9)
-
-| Comando enviado pelo Cliente | Resposta do Servidor |
-|---|---|
-| `SELICRA` | `OK;SELICRA=10.5000` |
-| `CDIR` | `OK;CDIR=10.4000` |
-| `DOLAR` | `OK;DOLAR=5.2500` |
-| `EURO` | `OK;EURO=5.7200` |
-| `TODAS` | `OK;SELICRA=10.5000;CDIR=10.4000;DOLAR=5.2500;EURO=5.7200` |
-| *(qualquer outro texto)* | `ERRO;COMANDO_INVALIDO` |
+  # Terminal 2 — SGI (detecta o servidor já aberto na porta 5050 e conecta via TCP)
+  java -cp compilado Main
+  ```
+- **Rodar todos os testes automatizados (Itens 1 a 9):**
+  ```bash
+  ./executar_testes.sh
+  ```
 
 ---
 
-## Formato do Arquivo Salvo (`dados/sgi_dados.txt`)
-
-Texto simples separado por `;` (você pode abrir em qualquer editor e ler diretamente):
+## Estrutura Simples do Projeto (Tudo em `src/`)
 
 ```text
-# SGI - SISTEMA DE GESTAO DE INVESTIMENTOS
-CLIENTE;Maria Silva;52998224725;11987654321;1001;20001
-APLICACAO;CDB Rapidopolis;APP-01;1000.00;...
-OPERACAO;15;4;2026;500.00;DEPOSITO;Aporte mensal
+National-Economic/
+├── README.md                                  # Este guia + mapa da apresentação oral
+├── executar_testes.sh                         # Compila tudo com -Xlint:all -Werror e roda testes
+├── dados/                                     # Criada ao salvar arquivos .txt do SGI
+└── src/
+    ├── Main.java                              # Inicia servidor TCP + abre MenuCRUD + encerra limpo
+    │
+    ├── aplicacao/                             # ITENS 1 a 4 — Aplicações, Operações e Calendário
+    │   ├── AplicacaoFinanceira.java           # Item 1 — 19 atributos, taxas 30d, juros, IOF e IR
+    │   ├── OperacaoFinanceira.java            # Item 2 — 1 lançamento (depósito ou resgate)
+    │   ├── DiaSemana.java                     # Item 3 — Fórmula exata do dia da semana (0..6)
+    │   └── FluxoAplicacao.java                # Item 4 — 1 aplicação + até 100 operações
+    │
+    ├── cliente/                               # ITENS 5 e 6 — Dados Pessoais e Conta do Cliente
+    │   ├── DADOSPESSOAIS.java                 # Item 5 — Nome, CPF validado (módulo 11) e celular
+    │   └── ContaCliente.java                  # Item 6 — 1 cliente + agência/conta + até 50 aplicações
+    │
+    ├── sistema/                               # ITENS 7 e 8 — SGI e Menu CRUD no Terminal
+    │   ├── SGI.java                           # Item 7 — Até 100 clientes, saldos, extratos e arquivo
+    │   ├── MenuCRUD.java                      # Item 8 — Menu interativo com 16 opções + Item 9
+    │   └── Teclado.java                       # Auxiliar simples para ler texto, número e data
+    │
+    ├── servidor/                              # ITEM 9 — Cliente/Servidor TCP + Banco Central Real
+    │   ├── ApiBancoCentral.java               # Busca Dólar e Euro REAIS no BCB (sem regex)
+    │   ├── Protocolo.java                     # Comandos: SELICRA, CDIR, DOLAR, EURO, TODAS
+    │   ├── ServidorCotacoes.java              # Servidor TCP multithread (extends Thread)
+    │   └── ClienteCotacoes.java               # Cliente TCP (Socket) que consulta o servidor
+    │
+    └── testes/                                # Testes automatizados (1 arquivo curto por item)
+        ├── RodarTestes.java
+        └── Teste1_Aplicacao.java ... Teste9_ServidorCliente.java
 ```
 
 ---
 
-## CPFs Válidos para Testes Rápidos
+## Mapa de Conceitos de POO para a Apresentação Oral
 
-- `52998224725`
-- `11144477735`
-- `71428793860`
+| Conceito cobrado na atividade | Onde mostrar no código |
+|---|---|
+| **Classe, Atributos e Encapsulamento** | `AplicacaoFinanceira` (19 atributos privados + getters/setters validados), `DADOSPESSOAIS`, `OperacaoFinanceira` |
+| **Herança (`extends`)** | `ServidorCotacoes.ThreadAceitar extends Thread`, `ServidorCotacoes.ThreadAtendimento extends Thread`, `Teste1_Aplicacao.AplicacaoIsenta extends AplicacaoFinanceira` (e todas as classes dos Itens 1 a 7 são abertas à herança) |
+| **Sobreposição de Métodos (`@Override`)** | `@Override run()` nas `Thread`s do `ServidorCotacoes`, `@Override toString()` em todas as classes de domínio, `@Override calcularValorIOF()` e `calcularValorIR()` em `AplicacaoIsenta` |
+| **Polimorfismo (Sobrecarga)** | `DiaSemana.calcularDiaSemana(...)` (3 versões), `AplicacaoFinanceira.setCadastro(...)` e `atualizarSaldo(...)`, `OperacaoFinanceira.setCadastro(...)`, `FluxoAplicacao.getExtrato(...)`, `DADOSPESSOAIS.cadastrarDados(...)` e `alterarDados(...)`, `ContaCliente.getSaldo(...)` e `getExtrato(...)`, `SGI.getSaldo(...)` e `getExtrato(...)` |
+| **Composição** | `SGI` (até 100 `ContaCliente`) → `ContaCliente` (`DADOSPESSOAIS` + até 50 `FluxoAplicacao`) → `FluxoAplicacao` (`AplicacaoFinanceira` + até 100 `OperacaoFinanceira` + `DiaSemana`) |
+| **CRUD Completo** | `MenuCRUD.java` (opções 1 a 16) + `SGI.java` (cadastrar, consultar, listar, alterar, excluir, lançar operações, atualizar, extratos e saldos) |
+| **Persistência em Arquivo** | `arquivoSalvarDados` e `arquivoLerDados` em `FluxoAplicacao` (Item 4), `ContaCliente` (Item 6) e `SGI` (Item 7) usando texto simples separado por `;` |
+| **Servidor de Serviços + Protocolo + Thread** | `ServidorCotacoes.java` (`ServerSocket` + `ThreadAceitar` + `ThreadAtendimento`), `ClienteCotacoes.java` (`Socket`), `Protocolo.java` (`SELICRA`, `CDIR`, `DOLAR`, `EURO`, `TODAS`), `ApiBancoCentral.java` (API PTAX real) |
+
+---
+
+## CPFs Válidos para Testes na Demonstração
+
+Como `DADOSPESSOAIS` aplica a validação oficial da Receita Federal (módulo 11), você pode usar estes CPFs fictícios matematicamente válidos ao demonstrar o sistema:
+- `52998224725` (`529.982.247-25`)
+- `11144477735` (`111.444.777-35`)
+- `71428793860` (`714.287.938-60`)
