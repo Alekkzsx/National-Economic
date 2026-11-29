@@ -8,25 +8,25 @@ import java.io.IOException;
 import java.net.BindException;
 
 /**
- * PONTO DE ENTRADA DO PROJETO — Inicia o Servidor de Cotações (Item 9) e o Menu CRUD (Item 8) juntos!
+ * PONTO DE ENTRADA DO PROJETO — Inicia o Servidor de Cotações e o Menu CRUD juntos!
  *
  * =============================================================================
  * MAPA DO PROJETO (todo o código organizado em 5 pastas dentro de src/):
  *   - src/Main.java                          -> Inicia servidor + abre MenuCRUD + encerra limpo
- *   - src/aplicacao/DiaSemana.java           -> Item 3 (fórmula do dia da semana 0..6)
- *   - src/aplicacao/OperacaoFinanceira.java  -> Item 2 (1 depósito ou resgate)
- *   - src/aplicacao/AplicacaoFinanceira.java -> Item 1 (19 atributos, juros, IOF, IR)
- *   - src/aplicacao/FluxoAplicacao.java      -> Item 4 (1 aplicação + até 100 operações)
- *   - src/cliente/DADOSPESSOAIS.java         -> Item 5 (nome, CPF validado e celular)
- *   - src/cliente/ContaCliente.java          -> Item 6 (1 cliente + até 50 aplicações)
- *   - src/sistema/SGI.java                   -> Item 7 (até 100 clientes + arquivo)
- *   - src/sistema/MenuCRUD.java              -> Item 8 (menu de 16 opções no terminal)
+ *   - src/aplicacao/DiaSemana.java           -> Cálculo do dia da semana (0=Sábado..6=Sexta)
+ *   - src/aplicacao/OperacaoFinanceira.java  -> Registro de 1 depósito ou resgate
+ *   - src/aplicacao/AplicacaoFinanceira.java -> Investimento (taxas 30d, juros, IOF e IR)
+ *   - src/aplicacao/FluxoAplicacao.java      -> 1 aplicação + até 100 operações financeiras
+ *   - src/cliente/DADOSPESSOAIS.java         -> Nome, CPF validado e celular do cliente
+ *   - src/cliente/ContaCliente.java          -> 1 cliente + agência/conta + até 50 aplicações
+ *   - src/sistema/SGI.java                   -> Até 100 clientes, saldos, extratos e arquivo
+ *   - src/sistema/MenuCRUD.java              -> Menu interativo de 16 opções no terminal
  *   - src/sistema/Teclado.java               -> Auxiliar simples de leitura do teclado
- *   - src/servidor/ApiBancoCentral.java      -> Item 9 (Dólar e Euro REAIS no Banco Central)
- *   - src/servidor/Protocolo.java            -> Item 9 (comandos SELICRA, CDIR, DOLAR, EURO, TODAS)
- *   - src/servidor/ServidorCotacoes.java     -> Item 9 (servidor TCP com extends Thread)
- *   - src/servidor/ClienteCotacoes.java      -> Item 9 (cliente TCP que consulta o servidor)
- *   - src/testes/RodarTestes.java            -> Testes automatizados de todos os itens
+ *   - src/servidor/ApiBancoCentral.java      -> Dólar e Euro REAIS no Banco Central
+ *   - src/servidor/Protocolo.java            -> Comandos SELICRA, CDIR, DOLAR, EURO, TODAS
+ *   - src/servidor/ServidorCotacoes.java     -> Servidor TCP multithread (extends Thread)
+ *   - src/servidor/ClienteCotacoes.java      -> Cliente TCP que consulta o servidor
+ *   - src/testes/RodarTestes.java            -> Suíte completa de testes automatizados
  * =============================================================================
  *
  * Como compilar e executar:
@@ -50,7 +50,7 @@ public class Main {
                 portaAtiva = lerPortaDosArgumentos(args[0]);
             }
 
-            // Passo 2: abre o menu interativo do CRUD (Item 8 + Item 9)
+            // Passo 2: abre o menu interativo do CRUD do SGI
             MenuCRUD menu = new MenuCRUD(sgi, portaAtiva);
             menu.executar();
         } finally {

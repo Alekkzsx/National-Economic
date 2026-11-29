@@ -11,7 +11,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
 /**
- * ITEM 9 — CLIENTE TCP que conversa com o ServidorCotacoes usando o Protocolo.
+ * CLIENTE TCP que conversa com o ServidorCotacoes usando o Protocolo.
  *
  * Exemplo de uso:
  *   ClienteCotacoes cliente = new ClienteCotacoes("localhost", 5050);

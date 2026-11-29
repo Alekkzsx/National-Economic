@@ -10,7 +10,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 
 /**
- * ITEM 9 — Busca as cotações REAIS de DÓLAR e EURO na API pública PTAX do Banco Central.
+ * Busca as cotações REAIS de DÓLAR e EURO na API pública PTAX do Banco Central.
  *
  * Sem bibliotecas externas e SEM expressões regulares: lê o texto JSON usando
  * apenas split, indexOf e substring, para que qualquer iniciante entenda cada linha.
@@ -76,7 +76,7 @@ public class ApiBancoCentral {
         String dataMaisRecente = null;
         double valorMaisRecente = -1.0;
 
-        // Passo 1: cada item do JSON começa com "{" -> quebramos o texto em blocos
+        // Passo 1: cada registro do JSON começa com "{" -> quebramos o texto em blocos
         String[] blocos = json.split("\\{");
         for (int i = 0; i < blocos.length; i++) {
             String bloco = blocos[i];

@@ -9,7 +9,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
 /**
- * ITEM 9 — SERVIDOR DE COTAÇÕES TCP com atendimento concorrente usando Threads (extends Thread).
+ * SERVIDOR DE COTAÇÕES TCP com atendimento concorrente usando Threads (extends Thread).
  *
  * O que este servidor entrega pela rede (via Protocolo):
  *   - SELICRA e CDIR: definidas na inicialização (padrão 10.50% e 10.40% a.a.)
@@ -201,7 +201,7 @@ public class ServidorCotacoes {
             double euro = cotacoesReais[1];
 
             System.out.println("==============================================================");
-            System.out.println("          SERVIDOR DE COTAÇÕES DO SGI (ITEM 9)                ");
+            System.out.println("              SERVIDOR DE COTAÇÕES DO SGI                     ");
             System.out.println("==============================================================");
             System.out.println("Porta TCP : " + porta);
             System.out.printf("SELICRA   : %.2f%% ao ano%n", selicra);

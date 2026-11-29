@@ -13,10 +13,10 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * ITEM 8 (integrado com o ITEM 9) — Menu interativo de CRUD do SGI no terminal.
+ * Menu interativo de CRUD do SGI no terminal (integrado ao servidor de cotações).
  *
  * Cada opção do menu chama um método curto e independente, usando a classe Teclado
- * para ler as entradas e o objeto SGI (Item 7) para executar todas as regras.
+ * para ler as entradas e o objeto SGI para executar todas as regras.
  */
 public class MenuCRUD {
 
@@ -101,7 +101,7 @@ public class MenuCRUD {
         System.out.println(" 11. Consultar saldo total do SGI");
         System.out.println(" 12. Consultar extrato (últimos 30 dias ou entre datas)");
         System.out.println(" 13. Atualizar valores de todas as aplicações (segunda a sexta)");
-        System.out.println("[Cotações (Item 9) e Arquivos]");
+        System.out.println("[Cotações e Arquivos]");
         System.out.println(" 14. Consultar cotações no servidor (SELICRA, CDIR, DÓLAR, EURO)");
         System.out.println(" 15. Armazenar (salvar) dados em arquivo");
         System.out.println(" 16. Ler dados de arquivo");
@@ -320,11 +320,11 @@ public class MenuCRUD {
     }
 
     // =========================================================================
-    // 6. OPÇÕES 14 A 16 — COTAÇÕES DO SERVIDOR (ITEM 9) E ARQUIVOS
+    // 6. OPÇÕES 14 A 16 — COTAÇÕES DO SERVIDOR E ARQUIVOS
     // =========================================================================
 
     private void consultarCotacoesServidor() throws IOException {
-        System.out.println("\n--- Consultar Cotações no Servidor (Item 9) ---");
+        System.out.println("\n--- Consultar Cotações no Servidor ---");
         String host = teclado.lerTextoOpcional("Host [Enter = localhost]: ", "localhost");
         String txtPorta = teclado.lerTextoOpcional("Porta [Enter = " + portaServidor + "]: ",
                 String.valueOf(portaServidor));

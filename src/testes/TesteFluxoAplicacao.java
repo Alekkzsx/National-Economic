@@ -8,8 +8,8 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 
-/** Testes do ITEM 4 — FluxoAplicacao (1 aplicação + até 100 operações, fim de semana, extrato, arquivo). */
-public class Teste4_FluxoAplicacao {
+/** Testes de FluxoAplicacao (1 aplicação + até 100 operações, fim de semana, extrato, arquivo). */
+public class TesteFluxoAplicacao {
 
     public static void executar() throws IOException {
         AplicacaoFinanceira app = new AplicacaoFinanceira(
@@ -44,7 +44,7 @@ public class Teste4_FluxoAplicacao {
 
         // 4. Salvar e ler arquivo sem duplicar depósitos no saldo
         double saldoAntes = fluxo.getSaldo();
-        String caminho = "dados/teste_item4.txt";
+        String caminho = "dados/teste_fluxo.txt";
         fluxo.arquivoSalvarDados(caminho);
 
         FluxoAplicacao restaurado = new FluxoAplicacao();
@@ -67,6 +67,6 @@ public class Teste4_FluxoAplicacao {
         }
         assert bloqueou101 : "Deveria bloquear a 101ª operação";
 
-        System.out.println("[OK] Teste 4 — FluxoAplicacao (limite 100, bloqueio fim de semana, extrato, arquivo)");
+        System.out.println("[OK] FluxoAplicacao (limite 100, bloqueio fim de semana, extrato, arquivo)");
     }
 }

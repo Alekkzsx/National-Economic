@@ -9,8 +9,8 @@ import sistema.SGI;
 
 import java.io.IOException;
 
-/** Testes do ITEM 9 — ApiBancoCentral (sem regex), Protocolo, ServidorCotacoes (Thread) e ClienteCotacoes. */
-public class Teste9_ServidorCliente {
+/** Testes de ApiBancoCentral (sem regex), Protocolo, ServidorCotacoes (Thread) e ClienteCotacoes. */
+public class TesteServidorCliente {
 
     // Thread auxiliar para testar múltiplos clientes simultâneos (usando extends Thread)
     private static class ClienteSimultaneo extends Thread {
@@ -84,7 +84,7 @@ public class Teste9_ServidorCliente {
                 assert threads[i].teveSucesso() : "Thread cliente #" + i + " falhou";
             }
 
-            // 4. Integração com o SGI (Item 7 + Item 9)
+            // 4. Integração das cotações recebidas com o SGI
             SGI sgi = new SGI();
             sgi.definirCotacoes(todas.getSelicra(), todas.getCdir(), todas.getDolar(), todas.getEuro());
             assert sgi.temCotacoesCarregadas();
@@ -93,6 +93,6 @@ public class Teste9_ServidorCliente {
             servidor.parar();
         }
 
-        System.out.println("[OK] Teste 9 — ServidorCotacoes/ClienteCotacoes (JSON BCB, TCP, Protocolo, 8 Threads, SGI)");
+        System.out.println("[OK] ServidorCotacoes e ClienteCotacoes (JSON BCB, TCP, Protocolo, 8 Threads, SGI)");
     }
 }

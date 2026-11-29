@@ -17,11 +17,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ITEM 6 — Representa a CONTA DE UM CLIENTE no SGI (dados pessoais + agência/conta + até 50 aplicações).
+ * Representa a CONTA DE UM CLIENTE no SGI (dados pessoais + agência/conta + até 50 aplicações).
  *
- * Usa diretamente os Itens 4 e 5:
- *   - Item 5 (DADOSPESSOAIS): nome, CPF e celular do titular
- *   - Item 4 (FluxoAplicacao): cada uma das até 50 aplicações do cliente e suas operações
+ * Classes utilizadas em conjunto:
+ *   - DADOSPESSOAIS:  nome, CPF e celular do titular
+ *   - FluxoAplicacao: cada uma das até 50 aplicações do cliente e suas operações
  *
  * Exemplo de uso:
  *   ContaCliente conta = new ContaCliente(dadosPessoais, 1001, 20020);
@@ -80,7 +80,7 @@ public class ContaCliente {
         inicializar(dadosPessoais, numeroAgencia, numeroConta);
     }
 
-    /** Adiciona um FluxoAplicacao (Item 4) respeitando o limite de 50 aplicações por cliente. */
+    /** Adiciona um FluxoAplicacao respeitando o limite de 50 aplicações por cliente. */
     public void adicionarAplicacao(FluxoAplicacao fluxo) {
         if (fluxo == null) {
             throw new IllegalArgumentException("A aplicação é obrigatória.");
@@ -216,7 +216,7 @@ public class ContaCliente {
     }
 
     // =========================================================================
-    // 5. SALVAR E LER ARQUIVO (Item 6: arquivoSalvarDados e arquivoLerDados)
+    // 5. SALVAR E LER ARQUIVO (arquivoSalvarDados e arquivoLerDados)
     // =========================================================================
 
     /** Transforma o cabeçalho desta conta em 1 linha de texto para arquivo. */

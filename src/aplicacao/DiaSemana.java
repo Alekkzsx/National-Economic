@@ -3,7 +3,7 @@ package aplicacao;
 import java.time.LocalDate;
 
 /**
- * ITEM 3 — Descobre qual é o dia da semana de qualquer data (0 = Sábado até 6 = Sexta).
+ * Descobre qual é o dia da semana de qualquer data (0 = Sábado até 6 = Sexta).
  *
  * Exemplo de uso:
  *   DiaSemana d = new DiaSemana(6, 4, 2026);
@@ -15,7 +15,7 @@ import java.time.LocalDate;
 public class DiaSemana {
 
     // =========================================================================
-    // 1. CONSTANTES (código numérico de cada dia da semana conforme o enunciado)
+    // 1. CONSTANTES (código numérico de cada dia da semana: 0=Sábado até 6=Sexta)
     // =========================================================================
     public static final int SABADO  = 0;
     public static final int DOMINGO = 1;
@@ -74,11 +74,11 @@ public class DiaSemana {
     }
 
     // =========================================================================
-    // 4. REGRAS PRINCIPAIS (fórmula exata do Item 3 + polimorfismo)
+    // 4. REGRAS PRINCIPAIS (cálculo do dia da semana + polimorfismo)
     // =========================================================================
 
     /**
-     * Fórmula oficial do enunciado (passos A até I) para descobrir o dia da semana.
+     * Fórmula do calendário gregoriano (passos A até I) para descobrir o dia da semana.
      * Retorna: 0=Sábado, 1=Domingo, 2=Segunda, 3=Terça, 4=Quarta, 5=Quinta, 6=Sexta.
      */
     public static int calcularDiaSemana(int dia, int mes, int ano) {

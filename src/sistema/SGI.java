@@ -19,18 +19,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ITEM 7 — SGI (Sistema de Gestão de Investimentos): gerencia até 100 clientes e suas aplicações.
- *
- * IMPORTANTE: O nome desta classe ("SGI") foi mantido exatamente como exigido
- * no enunciado oficial da atividade.
+ * SGI (Sistema de Gestão de Investimentos): gerencia até 100 clientes e suas aplicações.
  *
  * O que o SGI faz:
- *   - Guarda até 100 ContaCliente (Item 6), garantindo CPF e número de aplicação únicos no sistema.
+ *   - Guarda até 100 ContaCliente, garantindo CPF e número de aplicação únicos no sistema.
  *   - Oferece operações CRUD completas (cadastrar, consultar, alterar, excluir).
- *   - Atualiza todas as aplicações de segunda a sexta (usando DiaSemana do Item 3).
+ *   - Atualiza todas as aplicações de segunda a sexta (usando DiaSemana).
  *   - Gera extratos (30 dias ou entre datas) e saldos (individual ou total do SGI).
  *   - Salva e lê tudo em arquivo texto (dados/sgi_dados.txt).
- *   - Guarda as cotações (SELICRA, CDIR, Dólar e Euro) recebidas do servidor (Item 9).
+ *   - Guarda as cotações (SELICRA, CDIR, Dólar e Euro) recebidas do servidor TCP.
  *
  * Classe passível de herança (não é final).
  */
@@ -47,7 +44,7 @@ public class SGI {
     // =========================================================================
     private final List<ContaCliente> contas = new ArrayList<>();
 
-    // Cotações recebidas via TCP do ServidorCotacoes (Item 9)
+    // Cotações recebidas via TCP do ServidorCotacoes
     private double selicra = 0.0;
     private double cdir = 0.0;
     private double dolar = 0.0;
@@ -240,7 +237,7 @@ public class SGI {
     }
 
     // =========================================================================
-    // 5. SALVAR E LER ARQUIVO (Item 7: arquivoSalvarDados e arquivoLerDados)
+    // 5. SALVAR E LER ARQUIVO (arquivoSalvarDados e arquivoLerDados)
     // =========================================================================
 
     /** Salva todo o SGI no arquivo padrão (dados/sgi_dados.txt). */
@@ -298,10 +295,10 @@ public class SGI {
     }
 
     // =========================================================================
-    // 6. COTAÇÕES DO SERVIDOR (Item 9) E GETTERS / SETTERS
+    // 6. COTAÇÕES DO SERVIDOR E GETTERS / SETTERS
     // =========================================================================
 
-    /** Guarda as 4 cotações recebidas do ServidorCotacoes (Item 9). */
+    /** Guarda as 4 cotações recebidas do ServidorCotacoes. */
     public void definirCotacoes(double selicra, double cdir, double dolar, double euro) {
         if (selicra < 0 || cdir < 0 || dolar <= 0 || euro <= 0) {
             throw new IllegalArgumentException("Cotações inválidas.");

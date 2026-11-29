@@ -12,12 +12,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ITEM 4 — Controla UMA aplicação financeira junto com até 100 operações (depósitos e resgates).
+ * Controla UMA aplicação financeira junto com até 100 operações (depósitos e resgates).
  *
- * Usa diretamente os Itens 1, 2 e 3:
- *   - Item 1 (AplicacaoFinanceira): os dados e saldos do investimento
- *   - Item 2 (OperacaoFinanceira):  cada depósito ou resgate lançado
- *   - Item 3 (DiaSemana):           garante que a atualização só rode de segunda a sexta
+ * Classes utilizadas em conjunto:
+ *   - AplicacaoFinanceira: os dados e saldos do investimento
+ *   - OperacaoFinanceira:  cada depósito ou resgate lançado
+ *   - DiaSemana:           garante que a atualização só rode de segunda a sexta
  *
  * Exemplo de uso:
  *   FluxoAplicacao fluxo = new FluxoAplicacao(cdb);
@@ -50,7 +50,7 @@ public class FluxoAplicacao {
         this.aplicacao = new AplicacaoFinanceira();
     }
 
-    /** Construtor principal recebendo a aplicação financeira (Item 1). */
+    /** Construtor principal recebendo a aplicação financeira. */
     public FluxoAplicacao(AplicacaoFinanceira aplicacao) {
         if (aplicacao == null) {
             throw new IllegalArgumentException("A aplicação financeira é obrigatória.");
@@ -104,14 +104,14 @@ public class FluxoAplicacao {
 
     /**
      * Atualiza a aplicação até a data informada.
-     * Regra do Item 4: usa DiaSemana (Item 3) e bloqueia sábado e domingo.
+     * Usa DiaSemana para validar o calendário e bloqueia sábado e domingo.
      */
     public void atualizarAplicacao(LocalDate dataAlvo) {
         if (dataAlvo == null) {
             throw new IllegalArgumentException("A data de atualização é obrigatória.");
         }
 
-        // Passo 1: verifica com DiaSemana (Item 3) se a data é dia útil
+        // Passo 1: verifica com DiaSemana se a data é dia útil
         calendario.setData(dataAlvo.getDayOfMonth(), dataAlvo.getMonthValue(), dataAlvo.getYear());
         if (!calendario.ehDiaUtil()) {
             throw new IllegalStateException("Atualização permitida apenas de segunda a sexta. Data informada: " + calendario);
@@ -192,7 +192,7 @@ public class FluxoAplicacao {
     }
 
     // =========================================================================
-    // 5. SALVAR E LER ARQUIVO (Item 4: arquivoSalvarDados e arquivoLerDados)
+    // 5. SALVAR E LER ARQUIVO (arquivoSalvarDados e arquivoLerDados)
     // =========================================================================
 
     /** Salva esta aplicação e todas as suas operações em um arquivo texto. */

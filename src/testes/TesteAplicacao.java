@@ -4,8 +4,8 @@ import aplicacao.AplicacaoFinanceira;
 
 import java.time.LocalDate;
 
-/** Testes do ITEM 1 — AplicacaoFinanceira (19 atributos, taxas 30d, juros, IOF, IR, herança). */
-public class Teste1_Aplicacao {
+/** Testes de AplicacaoFinanceira (atributos, taxas 30d, juros, IOF, IR, herança). */
+public class TesteAplicacao {
 
     // Exemplo real de HERANÇA + SOBREPOSIÇÃO DE MÉTODOS sobre AplicacaoFinanceira
     static class AplicacaoIsenta extends AplicacaoFinanceira {
@@ -33,7 +33,7 @@ public class Teste1_Aplicacao {
         app.setTaxaDiaria(0.2);
         assert Math.abs(app.getTaxaMensal() - 6.0) < 0.0001 : "Taxa mensal deveria ser 6.0%/mês";
 
-        // 2. Incrementar dias corridos e efetivos (incluindo o alias com acento do enunciado)
+        // 2. Incrementar dias corridos e efetivos (incluindo o alias com acento)
         app.setTaxaMensal(3.0); // volta para 0.1%/dia
         app.atualizarSaldo(true);
         assert app.getDiasCorridos() == 1 : "Dias corridos deveria ser 1";
@@ -95,6 +95,6 @@ public class Teste1_Aplicacao {
         assert lci.getImpostoAtualDevido() == 0.0 : "LCI herdada deve ter imposto zero";
         assert lci.getValorAtualLiquido() == lci.getValorAtualBruto();
 
-        System.out.println("[OK] Teste 1 — AplicacaoFinanceira (19 atributos, taxas 30d, IOF/IR, prazo, herança)");
+        System.out.println("[OK] AplicacaoFinanceira (19 atributos, taxas 30d, IOF/IR, prazo, herança)");
     }
 }

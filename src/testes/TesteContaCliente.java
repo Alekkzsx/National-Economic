@@ -9,8 +9,8 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 
-/** Testes do ITEM 6 — ContaCliente (até 50 aplicações, saldo individual/total, arquivo). */
-public class Teste6_ContaCliente {
+/** Testes de ContaCliente (até 50 aplicações, saldo individual/total, arquivo). */
+public class TesteContaCliente {
 
     public static void executar() throws IOException {
         DADOSPESSOAIS dados = new DADOSPESSOAIS("Carlos Eduardo", "52998224725", "19988887777");
@@ -53,7 +53,7 @@ public class Teste6_ContaCliente {
 
         // 3. Salvar e ler arquivo mantendo todos os valores exatos
         double saldoAntes = conta.getSaldo();
-        String caminho = "dados/teste_item6.txt";
+        String caminho = "dados/teste_conta.txt";
         conta.arquivoSalvarDados(caminho);
 
         ContaCliente restaurada = new ContaCliente();
@@ -76,6 +76,6 @@ public class Teste6_ContaCliente {
         }
         assert bloqueou51 : "Deveria bloquear a 51ª aplicação na conta";
 
-        System.out.println("[OK] Teste 6 — ContaCliente (limite 50, saldo individual/total, atualização, arquivo)");
+        System.out.println("[OK] ContaCliente (limite 50, saldo individual/total, atualização, arquivo)");
     }
 }

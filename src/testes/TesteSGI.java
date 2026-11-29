@@ -9,8 +9,8 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 
-/** Testes do ITEM 7 — SGI (até 100 clientes, CRUD completo, unicidade global, saldo, arquivo). */
-public class Teste7_SGI {
+/** Testes do SGI (até 100 clientes, CRUD completo, unicidade global, saldo, arquivo). */
+public class TesteSGI {
 
     public static void executar() throws IOException {
         SGI sgi = new SGI();
@@ -66,7 +66,7 @@ public class Teste7_SGI {
         assert sgi.buscarContaPorCpf("52998224725").getDadosPessoais().getNome().equals("Maria Clara Atualizada");
 
         double saldoAntes = sgi.getSaldo();
-        String caminho = "dados/teste_item7_sgi.txt";
+        String caminho = "dados/teste_sgi.txt";
         sgi.arquivoSalvarDados(caminho);
 
         SGI sgiLido = new SGI();
@@ -92,7 +92,7 @@ public class Teste7_SGI {
         }
         assert bloqueou101 : "Deveria bloquear o 101º cliente no SGI";
 
-        System.out.println("[OK] Teste 7 — SGI (limite 100, CRUD, unicidade global, saldos, extrato, arquivo)");
+        System.out.println("[OK] SGI (limite 100, CRUD, unicidade global, saldos, extrato, arquivo)");
     }
 
     // Gera CPFs válidos determinísticos apenas para testar o limite de 100 clientes

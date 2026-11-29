@@ -2,8 +2,8 @@ package testes;
 
 import cliente.DADOSPESSOAIS;
 
-/** Testes do ITEM 5 — DADOSPESSOAIS (validação oficial de CPF, celular, polimorfismo). */
-public class Teste5_DadosPessoais {
+/** Testes de DADOSPESSOAIS (validação oficial de CPF, celular, polimorfismo). */
+public class TesteDadosPessoais {
 
     public static void executar() {
         // 1. CPFs válidos conhecidos e CPFs inválidos (sequência repetida e dígito errado)
@@ -38,6 +38,6 @@ public class Teste5_DadosPessoais {
         }
         assert falhou : "Construtor deve rejeitar CPF inválido";
 
-        System.out.println("[OK] Teste 5 — DADOSPESSOAIS (validação de CPF, celular, sobrecargas, toString)");
+        System.out.println("[OK] DADOSPESSOAIS (validação de CPF, celular, sobrecargas, toString)");
     }
 }

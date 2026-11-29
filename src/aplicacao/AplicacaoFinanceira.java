@@ -4,12 +4,12 @@ import java.time.LocalDate;
 import java.util.Locale;
 
 /**
- * ITEM 1 — Representa UMA APLICAÇÃO FINANCEIRA (ex.: CDB, Tesouro, Poupança).
+ * Representa UMA APLICAÇÃO FINANCEIRA (ex.: CDB, Tesouro, Poupança).
  *
  * O que esta classe faz:
- *   - Guarda todos os 19 atributos pedidos no Item 1 do enunciado.
+ *   - Guarda os 19 dados principais da aplicação (valores, taxas, prazos, impostos e contadores).
  *   - Mantém taxa mensal e taxa diária sempre sincronizadas (mês comercial de 30 dias).
- *   - Calcula rendimento apenas em dias úteis (usando DiaSemana do Item 3).
+ *   - Calcula rendimento apenas em dias úteis (usando a classe DiaSemana).
  *   - Aplica regras de IOF (0, 1 ou 2) e tabela regressiva de Imposto de Renda (0 ou 1).
  *   - Controla vencimento, carência mínima para resgate, depósitos e resgates.
  *
@@ -51,7 +51,7 @@ public class AplicacaoFinanceira {
     public static final int IR_TABELA_REGRESSIVA = 1; // 22.5% -> 20% -> 17.5% -> 15%
 
     // =========================================================================
-    // 2. ATRIBUTOS (os 19 obrigatórios numerados de 1 a 19 + 5 controles internos)
+    // 2. ATRIBUTOS (dados principais da aplicação + controles internos)
     // =========================================================================
 
     private String nomeAplicacao = "Aplicação Padrão"; // 1. Nome da aplicação
@@ -209,7 +209,7 @@ public class AplicacaoFinanceira {
         this.diasEfetivos++;
     }
 
-    /** Alias com acento igual ao texto do enunciado. */
+    /** Alias com acento para incrementarDiaAplicacao(). */
     public void incrementarDiaAplicação() {
         incrementarDiaAplicacao();
     }
@@ -252,7 +252,7 @@ public class AplicacaoFinanceira {
     }
 
     /**
-     * Avança dia por dia até dataAlvo usando DiaSemana (Item 3).
+     * Avança dia por dia até dataAlvo usando DiaSemana.
      * Se a aplicação já foi atualizada até dataAlvo, não recalcula duas vezes.
      */
     public void atualizarSaldo(LocalDate dataAlvo) {

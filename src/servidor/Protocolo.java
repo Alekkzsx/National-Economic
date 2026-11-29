@@ -3,7 +3,7 @@ package servidor;
 import java.util.Locale;
 
 /**
- * ITEM 9 — Define o PROTOCOLO de comunicação em texto entre ServidorCotacoes e ClienteCotacoes.
+ * Define o PROTOCOLO de comunicação em texto entre ServidorCotacoes e ClienteCotacoes.
  *
  * Como funciona a conversa pela rede (1 linha de pergunta -> 1 linha de resposta):
  *   Cliente envia:  "SELICRA"  ->  Servidor responde: "OK;SELICRA;10.5000"

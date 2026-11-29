@@ -2,8 +2,8 @@ package testes;
 
 import aplicacao.OperacaoFinanceira;
 
-/** Testes do ITEM 2 — OperacaoFinanceira (depósito, resgate, setCadastro e arquivo). */
-public class Teste2_Operacao {
+/** Testes de OperacaoFinanceira (depósito, resgate, setCadastro e arquivo). */
+public class TesteOperacao {
 
     public static void executar() {
         // 1. Construtor rápido (depósito) e construtor completo (resgate)
@@ -39,6 +39,6 @@ public class Teste2_Operacao {
         assert lida.getValor() == 150.50 && lida.ehResgate();
         assert lida.getDescricao().equals("Retirada");
 
-        System.out.println("[OK] Teste 2 — OperacaoFinanceira (depósito, resgate, polimorfismo, arquivo)");
+        System.out.println("[OK] OperacaoFinanceira (depósito, resgate, polimorfismo, arquivo)");
     }
 }

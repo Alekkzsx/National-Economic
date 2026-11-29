@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.Locale;
 
 /**
- * ITEM 2 — Representa UM lançamento financeiro (depósito ou resgate) feito em uma data.
+ * Representa UM lançamento financeiro (depósito ou resgate) feito em uma data.
  *
  * Exemplo de uso:
  *   OperacaoFinanceira op = new OperacaoFinanceira(10, 4, 2026, 500.00, "Aporte mensal", "DEPOSITO");
@@ -21,7 +21,7 @@ public class OperacaoFinanceira {
     public static final String TIPO_RESGATE  = "RESGATE";
 
     // =========================================================================
-    // 2. ATRIBUTOS (todos os campos pedidos no Item 2)
+    // 2. ATRIBUTOS
     // =========================================================================
     private int dia;            // Dia da operação (1 a 31)
     private int mes;            // Mês da operação (1 a 12)

@@ -1,10 +1,7 @@
 package cliente;
 
 /**
- * ITEM 5 — Guarda os dados pessoais de um cliente: Nome, CPF (validado) e Celular.
- *
- * IMPORTANTE: O nome desta classe ("DADOSPESSOAIS") foi mantido exatamente como
- * exigido no enunciado oficial da atividade.
+ * Guarda os dados pessoais de um cliente: Nome, CPF (validado) e Celular.
  *
  * Exemplo de uso:
  *   DADOSPESSOAIS cliente = new DADOSPESSOAIS("Maria Silva", "52998224725", "19991234567");
