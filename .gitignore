@@ -9,6 +9,7 @@ build/
 
 # Base de dados persistente gerada em tempo de execução
 data/
+dados/
 
 # Metadados e artefatos dos agentes de desenvolvimento
 .agents/
